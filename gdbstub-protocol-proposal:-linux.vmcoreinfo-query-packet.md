@@ -1,11 +1,15 @@
 ## Rationale
 
-When debugging remote Linux kernel targets, it will be useful to know several pieces of information:
+When debugging remote Linux kernel targets, it is useful to know several pieces of information:
 
-1. The physical load address of the kernel, i.e. `phys_base` on x86_64
-2. The KASLR offset (i.e. KERNELOFFSET)
+1. The KASLR offset (i.e. KERNELOFFSET) is very important for the debugger to get the correct address for kernel symbols.
+2. The kernel release and build ID are critical for identifying the specific debuginfo files necessary for debugging.
+3. The physical load address of the kernel, i.e. `phys_base` on x86_64, can be useful when virtual address mappings aren't available.
+4. For kernel debugging without the DWARF debuginfo (e.g. using kallsyms and CTF/BTF), symbol addresses related to the kallsyms table are necessary to load the symbol table.
 
-Without this information, a kernel debugger won't be able to do much. In order to support this, we propose extending the gdbstub protocol with a new query type, which returns the Linux kernel vmcoreinfo note. The vmcoreinfo note contains all of the above information and more.
+Without this information, a kernel debugger won't be able to do much. For example, when using GDB to debug a QEMU Linux guest over the gdbstub, you must either boot with `nokaslr` in the command line, or explicitly provide GDB with the load address for the kernel. The first option isn't ideal for production diagnostic use cases, and the second adds quite a bit of friction -- plus it may not be possible to find the offset once a bug has occurred and a debugger is required. After all, Linux tries to keep its KASLR offset a secret!
+
+All of the above information is provided in the Linux kernel's [vmcoreinfo](https://docs.kernel.org/admin-guide/kdump/vmcoreinfo.html) note. In order to better support kernel debugging over gdbstub, we propose extending the gdbstub protocol with a new query type, which returns the Linux kernel vmcoreinfo note.
 
 ## Protocol Changes
 
