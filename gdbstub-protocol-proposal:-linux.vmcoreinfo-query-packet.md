@@ -48,3 +48,12 @@ Implement support for this query command in the kgdb gdb stub based on the built
 ### drgn
 
 Add client support for this query command as part of the gdbstub support feature for kernel targets.
+
+## Background on Binary Data Encoding
+
+GDB's protocol seems to have two main approaches for encoding binary protocol, "M-type" and "X-type" packets. You can [see them implemented in the gdbserver](https://sourceware.org/git/?p=binutils-gdb.git;a=blob;f=gdbserver/server.cc;h=69ffb722be75b3f19933aaf6b9e3ea8b5c21867e;hb=HEAD#l4715).
+
+- M type: each byte of data is transmitted as two hexadecimal digits
+- X type: each byte is transmitted as-is, but the characters `$#}*` must escaped. The encoding is described in [Binary Data](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#Binary-Data).
+
+The X type seems to be the more appropriate option, given that some connections may be rather slow, and we don't expect this protocol to be used over any connection that is not 8-bit clean.
