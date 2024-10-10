@@ -29,7 +29,7 @@ The response will be of the form:
 
 `Q linux.vmcoreinfo VMCOREINFO-DATA`
 
-Where `VMCOREINFO-DATA` is encoded in the escaped binary format documented in the [GDB Remote Protocol Overview](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#:~:text=The%20binary%20data%20representation%20uses%207d%20(ASCII%20%E2%80%98%7D%E2%80%99)%20as%20an%20escape%20character). (Note that even if the connection is not 8-bit clean, the contents of vmcoreinfo are valid ASCII, and the escaping scheme doesn't introduce non-ASCII bytes.)
+Where `VMCOREINFO-DATA` is encoded in the escaped binary format documented in the [GDB Remote Protocol Overview](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#:~:text=The%20binary%20data%20representation%20uses%207d%20(ASCII%20%E2%80%98%7D%E2%80%99)%20as%20an%20escape%20character).
 
 ## Anticipated Changes
 
@@ -56,4 +56,4 @@ GDB's protocol seems to have two main approaches for encoding binary protocol, "
 - M type: each byte of data is transmitted as two hexadecimal digits
 - X type: each byte is transmitted as-is, but the characters `$#}*` must escaped. The encoding is described in [Binary Data](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#Binary-Data).
 
-The X type seems to be the more appropriate option, given that some connections may be rather slow, and we don't expect this protocol to be used over any connection that is not 8-bit clean.
+The X type seems to be the more appropriate option, given that some connections may be rather slow, and we don't expect this protocol to be used over any connection that is not 8-bit clean. Even if the connection is not 8-bit clean, the contents of vmcoreinfo are valid ASCII, and the escaping scheme doesn't introduce non-ASCII bytes.
