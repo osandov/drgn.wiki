@@ -29,15 +29,7 @@ The response will be of the form:
 
 `Q linux.vmcoreinfo VMCOREINFO-DATA`
 
-Where `VMCOREINFO-DATA` is encoded in hexadecimal (2 hexadecimal characters per byte). The current maximum size of a vmcoreinfo note is 4096 bytes, so a worst-case estimate for this is a response of a bit over 8192 bytes. Here's the worst case transmission time for this message:
-
-- 9600 baud 8n1: 8.5s
-- 115200 baud 8n1: 1.4s
-- normal QEMU gdbstub connections: ???
-
-It may be possible to reduce this with compression or with a more efficient encoding scheme that's not as common with the gdbstub protocol. For instance, [base64](https://en.wikipedia.org/wiki/Base64) would still be 7-bit clean, and there are even more efficient options if the connection is assumed to be 8-bit clean.
-
-While vmcoreinfo can be compressed, it's best to avoid unnecessary complexity in this protocol, so that it can be easily implemented by the kernel and other interested projects. The existing compressio options in gdbstub are run-length compression, which is not expected to reduce the size by much.
+Where `VMCOREINFO-DATA` is encoded in the escaped binary format documented in the [GDB Remote Protocol Overview](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#:~:text=The%20binary%20data%20representation%20uses%207d%20(ASCII%20%E2%80%98%7D%E2%80%99)%20as%20an%20escape%20character). (Note that even if the connection is not 8-bit clean, the contents of vmcoreinfo are valid ASCII, and the escaping scheme doesn't introduce non-ASCII bytes.)
 
 ## Anticipated Changes
 
@@ -51,7 +43,7 @@ Implement support for this query command which relies on the [VmCoreInfo device]
 
 ### Linux
 
-Implement support for this query command in the kgdb gdb stub based on the built-in vmcoreinfo.
+Implement support for this query command in the kgdb gdb stub based on the built-in vmcoreinfo. This will require implementing an encoder for the escaped binary format (`kgdb_mem2ebin()`).
 
 ### drgn
 
