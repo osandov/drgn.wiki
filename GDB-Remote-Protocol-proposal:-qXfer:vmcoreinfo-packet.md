@@ -28,9 +28,9 @@ We propose adding a new object type `vmcoreinfo` to the [`qXfer` command](https:
 Request: `qXfer:vmcoreinfo:read::OFFSET,LENGTH`
 
 Reply:
-- 'm [DATA]' - DATA read from the target OFFSET. More data may be present. The amount of data may be less than LENGTH.
-- 'l [DATA]' - DATA read from the target offset. There is no more data to be read. The amount of data may be less than LENGTH.
-- 'l' - There is no data at that offset.
+- `m [DATA]` - DATA read from the target OFFSET. More data may yet to be read. The amount of data returned may be less than LENGTH.
+- `l [DATA]` - DATA read from the target offset. There is no more data to be read. The amount of data may be less than LENGTH.
+- `l` - There is no data at that offset.
 
 ### Background on Binary Data Encoding
 
