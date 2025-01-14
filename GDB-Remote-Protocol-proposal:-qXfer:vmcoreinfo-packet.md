@@ -23,33 +23,30 @@ Multiple kernel debugging tools like drgn, crash, and makedumpfile already depen
 
 ## Protocol Changes
 
-We propose adding a custom query packet that returns the Linux kernel vmcoreinfo note.
+We propose adding a new object type `vmcoreinfo` to the [`qXfer` command](https://sourceware.org/gdb/current/onlinedocs/gdb.html/General-Query-Packets.html#qXfer-read). The `qXfer` command allows fetching arbitrary binary data from the target. The command operates as follows:
 
-According to the [GDB Serial Protocol: General Query Packets](https://sourceware.org/gdb/current/onlinedocs/gdb.html/General-Query-Packets.html#General-Query-Packets) document:
+Request: `qXfer:vmcoreinfo:read::OFFSET,LENGTH`
 
-> Packets starting with ‘q’ are general query packets
-
-And:
-
-> The names of custom vendor packets should use a company prefix, in lower case, followed by a period. For example, packets designed at the Acme Corporation might begin with ‘qacme.foo’ (for querying foos) or ‘Qacme.bar’ (for setting bars).
-
-It stands to reason that for Linux kernel specific debugging information, we should adopt a prefix of `linux.`. So, we propose adding a `qlinux.vmcoreinfo` query. The response will be the vmcoreinfo data encoded in the escaped binary format documented in the [GDB Remote Protocol Overview](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#:~:text=The%20binary%20data%20representation%20uses%207d%20(ASCII%20%E2%80%98%7D%E2%80%99)%20as%20an%20escape%20character).
-
+Reply:
+- 'm [DATA]' - DATA read from the target OFFSET. More data may be present. The amount of data may be less than LENGTH.
+- 'l [DATA]' - DATA read from the target offset. There is no more data to be read. The amount of data may be less than LENGTH.
+- 'l' - There is no data at that offset.
 
 ### Background on Binary Data Encoding
 
 The remote protocol seems to have two main approaches for encoding binary data: "M-type" and "X-type" packets. You can [see them implemented in the gdbserver](https://sourceware.org/git/?p=binutils-gdb.git;a=blob;f=gdbserver/server.cc;h=69ffb722be75b3f19933aaf6b9e3ea8b5c21867e;hb=HEAD#l4715).
 
-- M type: each byte of data is transmitted as two hexadecimal digits.
+- M type: each byte of data is transmitted as two hexadecimal digits. This is used for older commands which did not assume an 8-bit clean connection.
 - X type: each byte is transmitted as-is, but the characters `$#}*` must be escaped. The encoding is described in [Binary Data](https://sourceware.org/gdb/current/onlinedocs/gdb.html/Overview.html#Binary-Data). Implemented [here in GDB](https://sourceware.org/git/?p=binutils-gdb.git;a=blob;f=gdbsupport/rsp-low.cc;h=20f249f642d5f7f322305e7a8507860238e5dc80;hb=HEAD#l178) for read and write.
 
-The X type seems to be the more appropriate option, given that some connections may be rather slow, and we don't expect this protocol to be used over any connection that is not 8-bit clean. Even if the connection is not 8-bit clean, the contents of vmcoreinfo are valid ASCII, and the escaping scheme doesn't introduce non-ASCII bytes.
+The X type is what is used by the `qXfer` commands, and it works for vmcoreinfo. Even if the connection is not 8-bit clean, the contents of vmcoreinfo are valid ASCII, and the escaping scheme doesn't introduce non-ASCII bytes.
 
 ## Anticipated Changes
 
 ### GDB
 
-Add support for executing this query command via a GDB command like `info vmcoreinfo` or something similar.
+* Update the GDB Remote Protocol manual with documentation of this new `qXfer` object.
+* Add support for executing this query command via a GDB command like `info vmcoreinfo` or something similar.
 
 ### QEMU
 
@@ -62,3 +59,7 @@ Implement support for this query command in the kgdb gdb stub based on the built
 ### drgn
 
 Add client support for this query command as part of the gdbstub support feature for kernel targets.
+
+## Alternatives Considered
+
+- A previous version of this document described a generic query packet, `q linux.vmcoreinfo`. We realized that for typical vmcoreinfo sizes (nearing 4096 bytes), including the entirety of the data in a single packet would require a large buffer in the kgdb implementation, and it would also violate expectations of buffer sizes in other implementations. After consulting with GDB developers, we updated this proposal to use the `qXfer` command, which allows the client to request data from a specific offset and length. This ensures that the client & stub can use the best buffer sizes available to both, and the data is transmitted across multiple packets as necessary.
