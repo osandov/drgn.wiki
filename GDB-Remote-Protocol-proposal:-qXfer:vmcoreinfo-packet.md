@@ -32,6 +32,10 @@ Reply:
 - `l [DATA]` - DATA read from the target offset. There is no more data to be read. The amount of data may be less than LENGTH.
 - `l` - There is no data at that offset.
 
+## Update to `qSupported` response
+
+GDB stubs supporting this should include `qXfer:vmcoreinfo:read` in their list of capabilities as a response to the `qSupported` command.
+
 ### Background on Binary Data Encoding
 
 The remote protocol seems to have two main approaches for encoding binary data: "M-type" and "X-type" packets. You can [see them implemented in the gdbserver](https://sourceware.org/git/?p=binutils-gdb.git;a=blob;f=gdbserver/server.cc;h=69ffb722be75b3f19933aaf6b9e3ea8b5c21867e;hb=HEAD#l4715).
@@ -47,6 +51,9 @@ The X type is what is used by the `qXfer` commands, and it works for vmcoreinfo.
 
 * Update the GDB Remote Protocol manual with documentation of this new `qXfer` object.
 * Add support for executing this query command via a GDB command like `info vmcoreinfo` or something similar.
+
+A Python GDB script is provided below, which can be used as the client side when testing stub implementations:
+https://gist.github.com/brenns10/c936c8e7ef8193e668884ed70070ccfb
 
 ### QEMU
 
