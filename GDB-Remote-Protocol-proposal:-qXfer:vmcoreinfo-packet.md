@@ -21,6 +21,8 @@ SYMBOL(init_uts_ns)=ffffffffab7c2e80
 
 Multiple kernel debugging tools like drgn, crash, and makedumpfile already depend on vmcoreinfo for various purposes. Making vmcoreinfo available to tools using the GDB remote protocol would improve the user experience.
 
+The data contained in the vmcoreinfo is typically around 3k bytes. (EG: my laptop has 3264 bytes vmcoreinfo). For slow connections (e.g. 9600 baud w/ parity & stop bits: 960 bytes/sec), this would take around 3 seconds to transmit. We want to ensure that we design this as efficiently as possible, to reduce the amount of time spent reading the data.
+
 ## Protocol Changes
 
 We propose adding a new object type `vmcoreinfo` to the [`qXfer` command](https://sourceware.org/gdb/current/onlinedocs/gdb.html/General-Query-Packets.html#qXfer-read). The `qXfer` command allows fetching arbitrary binary data from the target. The command operates as follows:
@@ -32,7 +34,7 @@ Reply:
 - `l [DATA]` - DATA read from the target offset. There is no more data to be read. The amount of data may be less than LENGTH.
 - `l` - There is no data at that offset.
 
-## Update to `qSupported` response
+### Update to `qSupported` response
 
 GDB stubs supporting this should include `qXfer:vmcoreinfo:read` in their list of capabilities as a response to the `qSupported` command.
 
