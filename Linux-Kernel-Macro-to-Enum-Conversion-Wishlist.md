@@ -1,4 +1,8 @@
+## Background
+
 Macros are not included in debugging symbols by default (GCC and Clang only include them if `-g3` is given explicitly, which is rare). Unfortunately, the Linux kernel uses macros for some important constants, which means that debuggers like drgn are not usually able to determine their values. On the other hand, enums are included in debugging symbols.
+
+## Wishlist
 
 This is a list of macros in the Linux kernel that would ideally be converted to enums. Feel free to send patches for these upstream and cc @osandov.
 
