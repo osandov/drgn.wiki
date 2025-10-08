@@ -13,6 +13,8 @@ Note: beware that the underlying integer type of an enum is implementation-defin
 
 ## Done
 
+These are conversions that were previously done which can be used for inspiration.
+
 * sunrpc `RPC_TASK_*` values: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=0b108e83795c9c23101f584ef7e3ab4f1f120ef0
 * `DCACHE_*` flags: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=b2b4483b5d05026218127fc8f38c69adf69c235b
 * `MNT_*` flags: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/commit/?id=101f2bbab541116ab861b9c3ac0ece07a7eaa756
