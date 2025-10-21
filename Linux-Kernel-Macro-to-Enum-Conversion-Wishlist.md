@@ -4,7 +4,7 @@ Macros are not included in debugging symbols by default (GCC and Clang only incl
 
 ## Wishlist
 
-This is a list of macros in the Linux kernel that would ideally be converted to enums. Feel free to send patches for these upstream and cc osandov@osandov.com.
+This is a list of macros in the Linux kernel that would ideally be converted to enums. Feel free to send patches for these upstream and cc linux-debuggers@vger.kernel.org.
 
 Note: beware that the underlying integer type of an enum is implementation-defined, which may be different from the type that the original macro evaluates to. Take care that this does not affect users of the macro. See https://lore.kernel.org/all/ZJX27JDyrgvdeCe4@slm.duckdns.org/ for a relevant discussion.
 
