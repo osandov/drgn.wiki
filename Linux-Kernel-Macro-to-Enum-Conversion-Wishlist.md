@@ -8,9 +8,13 @@ This is a list of macros in the Linux kernel that would ideally be converted to 
 
 Note: beware that the underlying integer type of an enum is implementation-defined, which may be different from the type that the original macro evaluates to. Take care that this does not affect users of the macro. See https://lore.kernel.org/all/ZJX27JDyrgvdeCe4@slm.duckdns.org/ for a relevant discussion.
 
-* `MEM_*` memory block states: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/memory.h?h=v6.17#n93 (WORK IN PROGRESS)
-* `pageblock_order` and/or `pageblock_nr_pages`: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/pageblock-flags.h?h=v6.17#n62
 * `TIF_*` thread info flags: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/asm-generic/thread_info_tif.h?h=v6.18-rc4. Architectures also define their own `TIF_` flags in `arch/*/include/asm/thread_info.h`.
+* `PF_` per-process flags: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/sched.h?h=v6.18-rc4#n1732
+* `pageblock_order` and/or `pageblock_nr_pages`: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/pageblock-flags.h?h=v6.17#n62
+
+## In Progress
+
+* `MEM_*` memory block states: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/include/linux/memory.h?h=v6.17#n93
 
 ## Done
 
